@@ -1,0 +1,48 @@
+{
+  "name": "insightflow-web",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@fontsource-variable/noto-sans-khmer": "^5",
+    "@hookform/resolvers": "^5.9.2",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@tanstack/react-query": "^5.108.9",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "echarts": "^6.1.0",
+    "lucide-react": ">=0.540.0 <2",
+    "next": "16.5.3",
+    "next-intl": "^4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.94.0",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "^3.7.3",
+    "write-excel-file": "^4.1.23",
+    "zod": "^4",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3"
+  }
+}

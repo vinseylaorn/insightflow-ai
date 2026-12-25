@@ -1,0 +1,7 @@
+# Reporting and automation · phase 9
+
+Use one versioned metric snapshot per report with scope, filters, currency, timezone, cutoff and data quality. Daily, weekly and monthly sales, P&L, inventory, customer, product performance, branch comparison and AI business summary support CSV, Excel and PDF. Freeze values, escape formula-like text and validate Khmer Unicode shaping with embedded Noto Sans Khmer, offline rendering and visual fixtures. Use short-lived private downloads with fresh authorization and audit.
+
+Celery Beat calculates due occurrences in local time with a singleton scheduler. Queue daily summaries, weekly performance, monthly profit, stock thresholds, unusual transaction reviews, sales targets, sync and training. Worker rechecks permissions and acquires a unique occurrence record. Commit results and outbox together. Use unique recipient, channel, rule, resource and occurrence keys. Retry transient errors with bounded exponential backoff and jitter. Store attempts and recovery actions. Reconcile uncertain sends before replay to avoid duplicate delivery. In-app first. Email and Telegram remain off in development until explicitly configured.
+
+Generate insights from validated period comparisons, shortage forecasts, branch declines, basket lift, retention and category margins. Each has title, description, category, priority, metrics, comparison dates, recommended action, chart, evidence revision and generated time. Show read, dismiss, save, ask assistant and view data actions. Store state per user. Never infer a cause solely from correlation.

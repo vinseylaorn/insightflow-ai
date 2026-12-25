@@ -1,0 +1,122 @@
+name: insightflow-ai
+
+x-app: &app
+  image: insightflow-api:local
+  environment:
+    APP_ENV: ${APP_ENV:-development}
+    APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Phnom_Penh}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh infrastructure/init-env.sh first}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks: [data]
+  init: true
+  cpus: "${API_CPUS:-0.50}"
+  mem_limit: ${API_MEMORY:-384m}
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: insightflow
+      POSTGRES_DB: insightflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks: [data]
+    cpus: "${DB_CPUS:-0.50}"
+    mem_limit: ${DB_MEMORY:-512m}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insightflow -d insightflow -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    networks: [data]
+    volumes:
+      - redisdata:/data
+    cpus: "${REDIS_CPUS:-0.20}"
+    mem_limit: ${REDIS_MEMORY:-192m}
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    <<: *app
+    build: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Phnom_Penh}
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3310,http://127.0.0.1:3310,http://localhost:3000,http://127.0.0.1:3000}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      MFA_KEY: ${MFA_KEY:-}
+      INPUT_PRICE: ${INPUT_PRICE:-}
+      OUTPUT_PRICE: ${OUTPUT_PRICE:-}
+    networks: [web, data]
+    ports:
+      - "127.0.0.1:${API_PORT:-8310}:8000"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --no-access-log"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_INTERNAL_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3310}:3000"
+    init: true
+    cpus: "${WEB_CPUS:-0.50}"
+    mem_limit: ${WEB_MEMORY:-384m}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  celery-worker:
+    <<: *app
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "-l", "INFO", "--concurrency=1", "--without-gossip", "--without-mingle"]
+    cpus: "${WORKER_CPUS:-0.40}"
+    mem_limit: ${WORKER_MEMORY:-384m}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout 4 | grep -q pong"]
+      interval: 30s
+      timeout: 8s
+      retries: 4
+
+  celery-beat:
+    <<: *app
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "beat", "-l", "INFO", "-s", "/tmp/beat", "--pidfile=/tmp/beat.pid"]
+    cpus: "${BEAT_CPUS:-0.15}"
+    mem_limit: ${BEAT_MEMORY:-192m}
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 $$(cat /tmp/beat.pid)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+networks:
+  web: {}
+  data:
+    internal: true
+volumes:
+  pgdata:
+  redisdata:

@@ -1,0 +1,390 @@
+.portal {
+  --hover-line: color-mix(in srgb, var(--accent) 36%, var(--border));
+  --hover-fill: color-mix(in srgb, var(--tint) 62%, var(--surface));
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.portal .select-trigger {
+  min-width: 0;
+  max-width: 205px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.select-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-trigger svg,
+.dropdown svg {
+  flex: none;
+}
+.caret,
+.select-icon {
+  color: var(--muted);
+  transition:
+    color 0.15s,
+    transform 0.2s;
+}
+.select-trigger .caret {
+  margin-left: auto;
+}
+[aria-expanded="true"] .caret {
+  transform: rotate(180deg);
+}
+.portal .select-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: var(--hover-line);
+  background: var(--hover-fill);
+  color: var(--accent);
+}
+.select-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+  color: inherit;
+}
+.portal .select-trigger[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+.topbar .select-trigger {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  padding: 4px 8px;
+  gap: 9px;
+}
+.topbar .store {
+  font-size: 14px;
+  font-weight: 650;
+  margin-left: -6px;
+  padding-left: 5px;
+}
+.store .select-icon {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 6px;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+}
+.topbar .location {
+  position: relative;
+  margin-left: 9px;
+}
+.location::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  height: 22px;
+  border-left: var(--line);
+}
+.box .select-trigger,
+.result .select-trigger,
+.composer .select-trigger {
+  padding: 5px 9px;
+  min-height: 33px;
+  font-size: 12px;
+  gap: 6px;
+}
+.result .select-trigger {
+  max-width: 135px;
+  flex-shrink: 0;
+}
+.composer .select-trigger {
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+/* The browser places an auto popover in the top layer. Geometry is viewport relative. */
+.dropdown {
+  inset: auto;
+  margin: 0;
+  position: fixed;
+  width: max-content;
+  max-width: min(344px, calc(100vw - 20px));
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 15px;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  box-shadow:
+    0 3px 8px #0f172a0a,
+    0 14px 40px -9px #0f172a38;
+  font-size: 13px;
+  text-align: left;
+  line-height: 1.55;
+}
+[data-theme="dark"] .dropdown {
+  box-shadow:
+    0 12px 38px #0007,
+    inset 0 1px #ffffff0a;
+}
+.dropdown-title {
+  padding: 6px 10px 8px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+:lang(en).dropdown-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+}
+.dropdown [role="option"],
+.action-list button,
+.dropdown-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dropdown [role="option"] {
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.dropdown [role="option"] > span:first-of-type {
+  min-width: 86px;
+}
+.dropdown [role="option"] svg:not(.tick),
+.dropdown small {
+  color: var(--muted);
+}
+.dropdown small {
+  font-weight: 450;
+  font-size: 11.5px;
+}
+.dropdown [role="option"] small {
+  margin-left: auto;
+  padding-left: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dropdown .tick {
+  margin-left: auto;
+  width: 16px;
+  flex: none;
+}
+.dropdown small + .tick {
+  margin-left: 2px;
+}
+.dropdown [role="option"][aria-selected="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 640;
+}
+.dropdown [role="option"][data-active] {
+  background: var(--hover-fill);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--hover-line);
+}
+.dropdown
+  [role="option"]:is([data-active], [aria-selected="true"])
+  :is(svg, small) {
+  color: inherit;
+}
+.dropdown [role="option"][aria-disabled="true"] {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+.dropdown [data-divider] {
+  position: relative;
+  margin-top: 11px;
+  color: var(--accent);
+}
+.dropdown [data-divider]::before {
+  content: "";
+  position: absolute;
+  inset: -6px 5px auto;
+  border-top: var(--line);
+}
+.action-list {
+  width: min(270px, calc(100vw - 20px));
+}
+.action-list button {
+  color: var(--ink);
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+.dropdown-head {
+  margin: 0 4px 5px;
+  padding: 9px 6px 13px;
+  border-radius: 0;
+  border-bottom: var(--line);
+}
+.dropdown-head .demo,
+.action-list .quantity {
+  margin-left: auto;
+}
+.action-list p {
+  padding: 12px;
+}
+.action-list .sign-out {
+  color: #bb313d;
+}
+[data-theme="dark"] .sign-out {
+  color: #fda4af;
+}
+.action-list .sign-out:hover {
+  background: #f43f5e14;
+  color: #e34a5e;
+}
+.portal button[aria-expanded="true"]:not(.select-trigger) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.desk nav .chosen {
+  position: relative;
+}
+.desk nav .chosen::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 19px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.kpi,
+.charts > .box,
+.rank > div,
+.keylist > div,
+.branchline,
+.scroll tbody tr,
+.desk nav svg,
+.key i {
+  transition:
+    box-shadow 0.18s,
+    border-color 0.18s,
+    background-color 0.18s,
+    transform 0.18s;
+}
+@media (hover: hover) {
+  .desk nav :is(a, button):not(.chosen):hover {
+    color: var(--accent);
+    background: var(--hover-fill);
+  }
+  .desk nav :is(a, button):hover svg:first-child {
+    transform: translateX(2px);
+  }
+  .portal .search:hover,
+  .portal .outlined:hover,
+  .starter button:hover,
+  .portal input:hover {
+    border-color: var(--hover-line);
+  }
+  .portal :is(.primary, .float-ai):enabled:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px #4338ca33;
+  }
+  .kpi:is(:hover, :focus-visible),
+  .charts > .box:hover {
+    border-color: var(--hover-line);
+    box-shadow: 0 5px 18px -6px #4338ca22;
+  }
+  .kpi:hover .key i {
+    transform: scale(1.08);
+  }
+  .scroll tbody tr:hover,
+  .rank > div:hover,
+  .keylist > div:hover,
+  .branchline:hover {
+    background: var(--hover-fill);
+  }
+  .rank > div:hover,
+  .keylist > div:hover,
+  .branchline:hover {
+    box-shadow:
+      7px 0 var(--hover-fill),
+      -7px 0 var(--hover-fill);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown:popover-open {
+    animation: reveal-menu 0.16s cubic-bezier(0.18, 0.72, 0.36, 1);
+  }
+  .dropdown[data-side="top"] {
+    --slide: 4px;
+  }
+  @keyframes reveal-menu {
+    from {
+      opacity: 0;
+      transform: translateY(var(--slide, -4px));
+    }
+  }
+}
+@media (max-width: 800px) {
+  .topbar .location {
+    order: 10;
+    flex-basis: 100%;
+    max-width: 100%;
+    margin: 0;
+    background: var(--bg);
+  }
+  .location::before {
+    display: none;
+  }
+  .dropdown [role="option"],
+  .action-list button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 550px) {
+  .topbar .store {
+    max-width: calc(100vw - 238px);
+    font-size: 12px;
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+  }
+  .store .select-icon,
+  .controls .select-icon {
+    display: none;
+  }
+  .controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  }
+  .controls .select-trigger {
+    max-width: 100%;
+    gap: 3px;
+    font-size: 11.5px;
+    padding: 5px 7px;
+  }
+  .controls .select-trigger .caret {
+    width: 13px;
+  }
+  .dropdown [role="option"] small {
+    padding-left: 0;
+  }
+  .result .select-trigger {
+    max-width: 103px;
+  }
+  .result .select-icon {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal *,
+  .portal *::before,
+  .portal *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

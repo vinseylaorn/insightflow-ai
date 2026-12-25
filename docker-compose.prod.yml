@@ -1,0 +1,15 @@
+# Preview the private network topology only. See docs/deployment.md before release.
+name: insightflow-production
+services:
+  backend:
+    environment:
+      APP_ENV: production
+    ports: !reset []
+  frontend:
+    ports: !reset []
+  celery-worker:
+    environment:
+      APP_ENV: production
+  celery-beat:
+    environment:
+      APP_ENV: production
